@@ -18,15 +18,15 @@ function parseArgs(argv) {
       const equals = a.indexOf('=');
       if (equals !== -1) {
         const key = a.slice(2, equals);
-        if (key !== '_') out[key] = a.slice(equals + 1);
+        if (key !== '_' && key) out[key] = a.slice(equals + 1);
         continue;
       }
       const key = a.slice(2);
       if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) {
-        if (key !== '_') out[key] = argv[i + 1];
+        if (key !== '_' && key) out[key] = argv[i + 1];
         i++;
       } else {
-        if (key !== '_') out[key] = true;
+        if (key !== '_' && key) out[key] = true;
       }
     } else {
       positional.push(a);
@@ -64,8 +64,13 @@ function usage() {
     'Options:\n' +
     '  --schema <file>  Schema file (default .env.schema.json)\n' +
     '  --env <file>     Env file (default .env)\n' +
-    '  --json           Print validation result as JSON (check only)\n'
+    '  --json           Print validation result as JSON (check only)\n' +
+    '  --strict         Fail if the environment contains variables not in the schema (check only)\n'
   );
+}
+
+function isTruthyOption(value) {
+  return value === true || value === 'true' || value === '1';
 }
 
 function main() {
@@ -100,17 +105,28 @@ function main() {
       process.exit(2);
     }
     const result = validate(schema, env);
-    const json = args.json === true || args.json === 'true' || args.json === '1';
-    if (json) {
-      process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-      process.exit(result.ok ? 0 : 1);
+    const strict = isTruthyOption(args.strict);
+    const schemaVars = (schema && schema.vars) || {};
+    const unknown = Object.keys(env).filter((name) => !Object.prototype.hasOwnProperty.call(schemaVars, name));
+    let finalResult = result;
+    if (strict && unknown.length > 0) {
+      finalResult = {
+        ok: false,
+        errors: result.errors.concat(unknown.map((name) => ({ name, reason: 'unknown' }))),
+        resolved: result.resolved
+      };
     }
-    if (result.ok) {
+    const json = isTruthyOption(args.json);
+    if (json) {
+      process.stdout.write(JSON.stringify(finalResult, null, 2) + '\n');
+      process.exit(finalResult.ok ? 0 : 1);
+    }
+    if (finalResult.ok) {
       console.log('OK: all environment variables valid');
       process.exit(0);
     }
     console.error('Validation failed:');
-    for (const e of result.errors) console.error(`  ${e.name}: ${e.reason}`);
+    for (const e of finalResult.errors) console.error(`  ${e.name}: ${e.reason}`);
     process.exit(1);
   }
   console.error(`unknown command: ${cmd}`);
@@ -122,4 +138,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { parseArgs };
+module.exports = { parseArgs, main, usage };

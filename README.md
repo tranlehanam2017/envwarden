@@ -65,6 +65,12 @@ node src/cli.js check --schema config/env.schema.json --env .env.local
 
 Options may also be written as `--key=value`.
 
+Fail when the environment contains variables that are not declared in the schema:
+
+```sh
+node src/cli.js check --strict
+```
+
 Generate an example file:
 
 ```sh
