@@ -77,10 +77,22 @@ Generate an example file:
 node src/cli.js example > .env.example
 ```
 
+Or write directly to a file:
+
+```sh
+node src/cli.js example --out .env.example
+```
+
 Generate a Markdown table of all variables:
 
 ```sh
-node src/cli.js docs
+node src/cli.js docs --out docs/env.md
+```
+
+Print the version number:
+
+```sh
+node src/cli.js version
 ```
 
 Exit codes: `0` on success, `1` on validation failure, `2` on usage or file errors.

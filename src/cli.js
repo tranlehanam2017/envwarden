@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('fs');
+const { version } = require('../package.json');
 const { parseEnv, parseSchema, validate, formatExample, formatDocs } = require('./lib');
 
 function parseArgs(argv) {
@@ -60,10 +61,12 @@ function usage() {
     'Commands:\n' +
     '  check     Validate environment against schema\n' +
     '  example   Print a .env.example\n' +
-    '  docs      Print markdown documentation table\n\n' +
+    '  docs      Print markdown documentation table\n' +
+    '  version   Print the version number\n\n' +
     'Options:\n' +
     '  --schema <file>  Schema file (default .env.schema.json)\n' +
     '  --env <file>     Env file (default .env)\n' +
+    '  --out <file>     Write output to a file instead of stdout (example/docs/check --json)\n' +
     '  --json           Print validation result as JSON (check only)\n' +
     '  --strict         Fail if the environment contains variables not in the schema (check only)\n'
   );
@@ -71,6 +74,21 @@ function usage() {
 
 function isTruthyOption(value) {
   return value === true || value === 'true' || value === '1';
+}
+
+function outputTarget(args) {
+  if (hasOption(args, 'out')) return args.out;
+  if (hasOption(args, 'output')) return args.output;
+  return null;
+}
+
+function writeOutput(text, args) {
+  const target = outputTarget(args);
+  if (target) {
+    fs.writeFileSync(target, text, 'utf8');
+  } else {
+    process.stdout.write(text);
+  }
 }
 
 function main() {
@@ -81,6 +99,10 @@ function main() {
     usage();
     process.exit(0);
   }
+  if (cmd === 'version' || args.version) {
+    process.stdout.write(version + '\n');
+    process.exit(0);
+  }
   let schema;
   try {
     schema = readSchema(schemaPath);
@@ -89,11 +111,11 @@ function main() {
     process.exit(2);
   }
   if (cmd === 'example') {
-    process.stdout.write(formatExample(schema));
+    writeOutput(formatExample(schema), args);
     process.exit(0);
   }
   if (cmd === 'docs') {
-    process.stdout.write(formatDocs(schema));
+    writeOutput(formatDocs(schema), args);
     process.exit(0);
   }
   if (cmd === 'check') {
@@ -118,7 +140,8 @@ function main() {
     }
     const json = isTruthyOption(args.json);
     if (json) {
-      process.stdout.write(JSON.stringify(finalResult, null, 2) + '\n');
+      const text = JSON.stringify(finalResult, null, 2) + '\n';
+      writeOutput(text, args);
       process.exit(finalResult.ok ? 0 : 1);
     }
     if (finalResult.ok) {
