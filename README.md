@@ -71,6 +71,18 @@ Fail when the environment contains variables that are not declared in the schema
 node src/cli.js check --strict
 ```
 
+Print validation results as JSON:
+
+```sh
+node src/cli.js check --json
+```
+
+Write a validation report to a file:
+
+```sh
+node src/cli.js check --out report.txt
+```
+
 Generate an example file:
 
 ```sh

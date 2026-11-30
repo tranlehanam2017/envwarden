@@ -95,11 +95,11 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
   const schemaPath = hasOption(args, 'schema') ? args.schema : '.env.schema.json';
-  if (!cmd || cmd === 'help' || args.help) {
+  if (!cmd || cmd === 'help' || isTruthyOption(args.help)) {
     usage();
     process.exit(0);
   }
-  if (cmd === 'version' || args.version) {
+  if (cmd === 'version' || isTruthyOption(args.version)) {
     process.stdout.write(version + '\n');
     process.exit(0);
   }
@@ -142,6 +142,13 @@ function main() {
     if (json) {
       const text = JSON.stringify(finalResult, null, 2) + '\n';
       writeOutput(text, args);
+      process.exit(finalResult.ok ? 0 : 1);
+    }
+    const report = finalResult.ok
+      ? 'OK: all environment variables valid\n'
+      : 'Validation failed:\n' + finalResult.errors.map((e) => `  ${e.name}: ${e.reason}`).join('\n') + '\n';
+    if (outputTarget(args)) {
+      writeOutput(report, args);
       process.exit(finalResult.ok ? 0 : 1);
     }
     if (finalResult.ok) {
