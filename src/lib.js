@@ -164,7 +164,8 @@ function parseEnv(input) {
     const exportMatch = name.match(/^export\s+/);
     if (exportMatch) name = name.slice(exportMatch[0].length).trim();
 
-    let k = eq + 1;
+    const valueStart = eq + 1;
+    let k = valueStart;
     while (k < n && (text[k] === ' ' || text[k] === '\t')) k++;
 
     if (!name) {
@@ -183,10 +184,9 @@ function parseEnv(input) {
       if (k < n) k++;
       while (k < n && text[k] !== '\n' && text[k] !== '\r') k++;
     } else {
-      const start = k;
-      let eol = k;
+      let eol = valueStart;
       while (eol < n && text[eol] !== '\n' && text[eol] !== '\r') eol++;
-      let segment = text.slice(k, eol);
+      const segment = text.slice(valueStart, eol);
       let commentIndex = -1;
       for (let t = 0; t < segment.length; t++) {
         if (segment[t] === '#' && t > 0 && /\s/.test(segment[t - 1])) {
@@ -194,8 +194,8 @@ function parseEnv(input) {
           break;
         }
       }
-      if (commentIndex !== -1) segment = segment.slice(0, commentIndex);
-      value = segment.trim();
+      if (commentIndex !== -1) value = segment.slice(0, commentIndex).trim();
+      else value = segment.trim();
       k = eol;
     }
 
