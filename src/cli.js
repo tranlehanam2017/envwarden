@@ -85,7 +85,12 @@ function outputTarget(args) {
 function writeOutput(text, args) {
   const target = outputTarget(args);
   if (target) {
-    fs.writeFileSync(target, text, 'utf8');
+    try {
+      fs.writeFileSync(target, text, 'utf8');
+    } catch (e) {
+      console.error(`error writing output: ${e.message}`);
+      process.exit(2);
+    }
   } else {
     process.stdout.write(text);
   }
@@ -102,6 +107,11 @@ function main() {
   if (cmd === 'version' || isTruthyOption(args.version)) {
     process.stdout.write(version + '\n');
     process.exit(0);
+  }
+  if (cmd !== 'check' && cmd !== 'example' && cmd !== 'docs') {
+    console.error(`unknown command: ${cmd}`);
+    usage();
+    process.exit(2);
   }
   let schema;
   try {
@@ -159,9 +169,6 @@ function main() {
     for (const e of finalResult.errors) console.error(`  ${e.name}: ${e.reason}`);
     process.exit(1);
   }
-  console.error(`unknown command: ${cmd}`);
-  usage();
-  process.exit(2);
 }
 
 if (require.main === module) {
