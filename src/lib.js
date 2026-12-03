@@ -323,11 +323,15 @@ function validate(schema, env) {
   return { ok: errors.length === 0, errors, resolved };
 }
 
+function escapeMarkdownCell(value) {
+  return String(value).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+}
+
 function formatExample(schema) {
   const vars = (schema && isPlainObject(schema.vars)) ? schema.vars : {};
   const lines = [];
   for (const [name, def] of Object.entries(vars)) {
-    if (def.description) lines.push(`# ${def.description}`);
+    if (def.description) lines.push(`# ${String(def.description).replace(/\r?\n/g, ' ')}`);
     const val = def.default !== undefined ? def.default : '';
     lines.push(`${name}=${val}`);
   }
@@ -340,7 +344,7 @@ function formatDocs(schema) {
   for (const [name, def] of Object.entries(vars)) {
     const required = def.required ? 'yes' : 'no';
     const val = def.default !== undefined ? def.default : '';
-    lines.push(`| ${name} | ${def.type} | ${required} | ${val} |`);
+    lines.push(`| ${escapeMarkdownCell(name)} | ${escapeMarkdownCell(def.type)} | ${escapeMarkdownCell(required)} | ${escapeMarkdownCell(val)} |`);
   }
   return lines.join('\n') + '\n';
 }

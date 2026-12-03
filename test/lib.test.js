@@ -166,3 +166,15 @@ test('parseArgs protects the positional arguments array', () => {
   const args = parseArgs(['--_', 'value', 'pos']);
   assert.deepEqual(args._, ['pos']);
 });
+
+test('formatDocs escapes markdown table delimiters and newlines', () => {
+  const schema = parseSchema({ vars: { 'A|B': { type: 'string', default: 'x|y\nz', description: 'd' } } });
+  const out = formatDocs(schema);
+  assert.ok(out.includes('A\\|B'));
+  assert.ok(out.includes('x\\|y z'));
+});
+
+test('formatExample sanitizes newlines in descriptions', () => {
+  const schema = parseSchema({ vars: { X: { type: 'string', description: 'line1\nline2' } } });
+  assert.ok(formatExample(schema).includes('# line1 line2'));
+});
