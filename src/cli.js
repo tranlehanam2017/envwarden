@@ -84,7 +84,11 @@ function outputTarget(args) {
 
 function writeOutput(text, args) {
   const target = outputTarget(args);
-  if (target) {
+  if (target !== null) {
+    if (typeof target !== 'string') {
+      console.error('error: --out requires a file path');
+      process.exit(2);
+    }
     try {
       fs.writeFileSync(target, text, 'utf8');
     } catch (e) {
@@ -157,7 +161,7 @@ function main() {
     const report = finalResult.ok
       ? 'OK: all environment variables valid\n'
       : 'Validation failed:\n' + finalResult.errors.map((e) => `  ${e.name}: ${e.reason}`).join('\n') + '\n';
-    if (outputTarget(args)) {
+    if (outputTarget(args) !== null) {
       writeOutput(report, args);
       process.exit(finalResult.ok ? 0 : 1);
     }
