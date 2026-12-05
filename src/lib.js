@@ -324,14 +324,14 @@ function validate(schema, env) {
 }
 
 function escapeMarkdownCell(value) {
-  return String(value).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+  return String(value).replace(/\r\n|\r|\n/g, ' ').replace(/\|/g, '\\|');
 }
 
 function formatExample(schema) {
   const vars = (schema && isPlainObject(schema.vars)) ? schema.vars : {};
   const lines = [];
   for (const [name, def] of Object.entries(vars)) {
-    if (def.description) lines.push(`# ${String(def.description).replace(/\r?\n/g, ' ')}`);
+    if (def.description) lines.push(`# ${String(def.description).replace(/\r\n|\r|\n/g, ' ')}`);
     const val = def.default !== undefined ? def.default : '';
     lines.push(`${name}=${val}`);
   }
