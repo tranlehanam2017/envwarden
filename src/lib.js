@@ -331,9 +331,11 @@ function formatExample(schema) {
   const vars = (schema && isPlainObject(schema.vars)) ? schema.vars : {};
   const lines = [];
   for (const [name, def] of Object.entries(vars)) {
+    const safeName = String(name).replace(/\r\n|\r|\n/g, ' ');
     if (def.description) lines.push(`# ${String(def.description).replace(/\r\n|\r|\n/g, ' ')}`);
     const val = def.default !== undefined ? def.default : '';
-    lines.push(`${name}=${val}`);
+    const safeVal = String(val).replace(/\r\n|\r|\n/g, ' ');
+    lines.push(`${safeName}=${safeVal}`);
   }
   return lines.join('\n') + (lines.length ? '\n' : '');
 }
