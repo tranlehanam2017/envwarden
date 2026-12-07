@@ -111,11 +111,11 @@ function validateOne(def, rawValue) {
 
   if (ok && (def.min !== undefined || def.max !== undefined)) {
     const n = Number(value);
-    if (!Number.isFinite(n)) {
-      ok = false;
-    } else {
+    if (Number.isFinite(n)) {
       if (def.min !== undefined && n < def.min) ok = false;
       if (def.max !== undefined && n > def.max) ok = false;
+    } else if (def.type === 'number' || def.type === 'integer' || def.type === 'port') {
+      ok = false;
     }
   }
 
