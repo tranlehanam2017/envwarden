@@ -104,12 +104,12 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
   const schemaPath = hasOption(args, 'schema') ? args.schema : '.env.schema.json';
-  if (!cmd || cmd === 'help' || isTruthyOption(args.help)) {
-    usage();
-    process.exit(0);
-  }
   if (cmd === 'version' || isTruthyOption(args.version)) {
     process.stdout.write(version + '\n');
+    process.exit(0);
+  }
+  if (!cmd || cmd === 'help' || isTruthyOption(args.help)) {
+    usage();
     process.exit(0);
   }
   if (cmd !== 'check' && cmd !== 'example' && cmd !== 'docs') {
