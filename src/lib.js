@@ -271,11 +271,11 @@ function parseSchema(input) {
       norm.max = def.max;
     }
     if (def.minLength !== undefined) {
-      if (typeof def.minLength !== 'number' || !Number.isFinite(def.minLength)) throw new Error('minLength must be a number');
+      if (typeof def.minLength !== 'number' || !Number.isFinite(def.minLength) || !Number.isInteger(def.minLength) || def.minLength < 0) throw new Error('minLength must be a non-negative integer');
       norm.minLength = def.minLength;
     }
     if (def.maxLength !== undefined) {
-      if (typeof def.maxLength !== 'number' || !Number.isFinite(def.maxLength)) throw new Error('maxLength must be a number');
+      if (typeof def.maxLength !== 'number' || !Number.isFinite(def.maxLength) || !Number.isInteger(def.maxLength) || def.maxLength < 0) throw new Error('maxLength must be a non-negative integer');
       norm.maxLength = def.maxLength;
     }
 
