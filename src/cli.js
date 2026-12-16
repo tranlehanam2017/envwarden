@@ -84,20 +84,20 @@ function outputTarget(args) {
 
 function writeOutput(text, args) {
   const target = outputTarget(args);
-  if (target !== null) {
-    if (typeof target !== 'string') {
-      console.error('error: --out requires a file path');
-      process.exit(2);
-    }
+  if (target === true) {
+    console.error('error: --out requires a file path');
+    process.exit(2);
+  }
+  if (typeof target === 'string' && target !== '') {
     try {
       fs.writeFileSync(target, text, 'utf8');
     } catch (e) {
       console.error(`error writing output: ${e.message}`);
       process.exit(2);
     }
-  } else {
-    process.stdout.write(text);
+    return;
   }
+  process.stdout.write(text);
 }
 
 function main() {
