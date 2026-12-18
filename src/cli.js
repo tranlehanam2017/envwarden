@@ -47,6 +47,9 @@ function hasOption(args, key) {
 
 function loadEnv(args) {
   const specified = hasOption(args, 'env');
+  if (specified && args.env === '') {
+    return { ...process.env };
+  }
   const envPath = specified ? args.env : '.env';
   if (fs.existsSync(envPath)) {
     return parseEnv(fs.readFileSync(envPath, 'utf8'));
@@ -103,7 +106,9 @@ function writeOutput(text, args) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
-  const schemaPath = hasOption(args, 'schema') ? args.schema : '.env.schema.json';
+  const schemaPath = hasOption(args, 'schema') && args.schema !== ''
+    ? args.schema
+    : '.env.schema.json';
   if (cmd === 'version' || isTruthyOption(args.version)) {
     process.stdout.write(version + '\n');
     process.exit(0);
