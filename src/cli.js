@@ -106,7 +106,7 @@ function writeOutput(text, args) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
-  const schemaPath = hasOption(args, 'schema') && args.schema !== ''
+  const schemaPath = hasOption(args, 'schema')
     ? args.schema
     : '.env.schema.json';
   if (cmd === 'version' || isTruthyOption(args.version)) {
