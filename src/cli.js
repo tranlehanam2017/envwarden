@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
 const { version } = require('../package.json');
 const { parseEnv, parseSchema, validate, formatExample, formatDocs } = require('./lib');
 
@@ -93,6 +94,7 @@ function writeOutput(text, args) {
   }
   if (typeof target === 'string' && target !== '') {
     try {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, text, 'utf8');
     } catch (e) {
       console.error(`error writing output: ${e.message}`);
