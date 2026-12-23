@@ -88,11 +88,11 @@ function outputTarget(args) {
 
 function writeOutput(text, args) {
   const target = outputTarget(args);
-  if (target === true) {
+  if (target === true || target === '') {
     console.error('error: --out requires a file path');
     process.exit(2);
   }
-  if (typeof target === 'string' && target !== '') {
+  if (typeof target === 'string') {
     try {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, text, 'utf8');
@@ -186,4 +186,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { parseArgs, main, usage };
+module.exports = { parseArgs, main, usage, writeOutput };
