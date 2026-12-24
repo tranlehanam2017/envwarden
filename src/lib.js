@@ -329,7 +329,11 @@ function escapeMarkdownCell(value) {
 
 function formatEnvValue(value) {
   const s = String(value).replace(/\r\n|\r|\n/g, ' ');
-  const needsQuotes = /^\s/.test(s) || /\s$/.test(s) || /\s#/.test(s);
+  const needsQuotes =
+    /^\s/.test(s) ||
+    /\s$/.test(s) ||
+    /\s#/.test(s) ||
+    /^['"]/.test(s);
   if (!needsQuotes) return s;
   if (s.indexOf('"') === -1) return '"' + s + '"';
   if (s.indexOf("'") === -1) return "'" + s + "'";
@@ -360,4 +364,4 @@ function formatDocs(schema) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { parseEnv, parseSchema, validate, formatExample, formatDocs };
+module.exports = { parseEnv, parseSchema, validate, formatExample, formatDocs, formatEnvValue };
