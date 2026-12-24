@@ -327,6 +327,15 @@ function escapeMarkdownCell(value) {
   return String(value).replace(/\r\n|\r|\n/g, ' ').replace(/\|/g, '\\|');
 }
 
+function formatEnvValue(value) {
+  const s = String(value).replace(/\r\n|\r|\n/g, ' ');
+  const needsQuotes = /^\s/.test(s) || /\s$/.test(s) || /\s#/.test(s);
+  if (!needsQuotes) return s;
+  if (s.indexOf('"') === -1) return '"' + s + '"';
+  if (s.indexOf("'") === -1) return "'" + s + "'";
+  return s;
+}
+
 function formatExample(schema) {
   const vars = (schema && isPlainObject(schema.vars)) ? schema.vars : {};
   const lines = [];
@@ -334,7 +343,7 @@ function formatExample(schema) {
     const safeName = String(name).replace(/\r\n|\r|\n/g, ' ');
     if (def.description) lines.push(`# ${String(def.description).replace(/\r\n|\r|\n/g, ' ')}`);
     const val = def.default !== undefined ? def.default : '';
-    const safeVal = String(val).replace(/\r\n|\r|\n/g, ' ');
+    const safeVal = formatEnvValue(val);
     lines.push(`${safeName}=${safeVal}`);
   }
   return lines.join('\n') + (lines.length ? '\n' : '');
