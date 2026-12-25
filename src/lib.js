@@ -178,9 +178,18 @@ function parseEnv(input) {
     if (k < n && (text[k] === '"' || text[k] === "'")) {
       const quote = text[k];
       k++;
-      const start = k;
-      while (k < n && text[k] !== quote) k++;
-      value = text.slice(start, k);
+      while (k < n && text[k] !== quote) {
+        if (quote === '"' && text[k] === '\\' && k + 1 < n) {
+          const next = text[k + 1];
+          if (next === '"' || next === '\\') {
+            value += next;
+            k += 2;
+            continue;
+          }
+        }
+        value += text[k];
+        k++;
+      }
       if (k < n) k++;
       while (k < n && text[k] !== '\n' && text[k] !== '\r') k++;
     } else {
@@ -335,9 +344,15 @@ function formatEnvValue(value) {
     /\s#/.test(s) ||
     /^['"]/.test(s);
   if (!needsQuotes) return s;
-  if (s.indexOf('"') === -1) return '"' + s + '"';
-  if (s.indexOf("'") === -1) return "'" + s + "'";
-  return s;
+  const hasDouble = s.indexOf('"') !== -1;
+  const hasSingle = s.indexOf("'") !== -1;
+  if (!hasDouble) {
+    return '"' + s.replace(/\\/g, '\\\\') + '"';
+  }
+  if (!hasSingle) {
+    return "'" + s + "'";
+  }
+  return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 }
 
 function formatExample(schema) {
