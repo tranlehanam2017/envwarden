@@ -337,12 +337,13 @@ function escapeMarkdownCell(value) {
 }
 
 function formatEnvValue(value) {
-  const s = String(value).replace(/\r\n|\r|\n/g, ' ');
+  const s = String(value);
   const needsQuotes =
     /^\s/.test(s) ||
     /\s$/.test(s) ||
     /\s#/.test(s) ||
-    /^['"]/.test(s);
+    /^['"]/.test(s) ||
+    /[\r\n]/.test(s);
   if (!needsQuotes) return s;
   const hasDouble = s.indexOf('"') !== -1;
   const hasSingle = s.indexOf("'") !== -1;

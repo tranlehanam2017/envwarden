@@ -178,3 +178,9 @@ test('formatExample sanitizes newlines in descriptions', () => {
   const schema = parseSchema({ vars: { X: { type: 'string', description: 'line1\nline2' } } });
   assert.ok(formatExample(schema).includes('# line1 line2'));
 });
+
+test('formatExample round-trips values containing newlines', () => {
+  const schema = parseSchema({ vars: { X: { type: 'string', default: 'line1\nline2' } } });
+  const out = formatExample(schema);
+  assert.equal(parseEnv(out).X, 'line1\nline2');
+});
